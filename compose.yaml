@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    image: orvexa:local
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: ${DB_URL:?Define DB_URL in .env}
+      DB_USERNAME: ${DB_USERNAME:?Define DB_USERNAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD in .env}

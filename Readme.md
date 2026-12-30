@@ -104,7 +104,33 @@ Las decisiones técnicas se tomarán atendiendo a la mantenibilidad, la segurida
 
 ## Instalación y ejecución
 
-Las instrucciones de instalación, configuración y ejecución se incorporarán cuando esté disponible la primera versión ejecutable del proyecto.
+### Ejecutar con Docker
+
+Se requiere Docker Engine y Docker Compose en el servidor.
+
+1. Copia `.env.example` como `.env` y edita `DB_USERNAME` y `DB_PASSWORD` con las credenciales de PostgreSQL:
+
+   ```bash
+   cp .env.example .env
+   nano .env
+   ```
+
+   Ajusta `DB_URL` si la base de datos no está en `192.168.1.143`.
+2. Desde la raíz del proyecto, construye y ejecuta la aplicación:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Consulta el arranque y los errores de conexión:
+
+   ```bash
+   docker compose logs -f app
+   ```
+
+La aplicación queda disponible en el puerto `8080`. Para detenerla, ejecuta `docker compose down`.
+
+El contenedor usa el PostgreSQL existente; no crea otro servidor de base de datos. Al iniciar, Flyway aplica las migraciones pendientes de `src/main/resources/db/migration`, modificando el esquema. Asegúrate de que la cuenta de la aplicación tenga permisos para crear objetos y haz una copia de seguridad antes de aplicar cambios a una base con datos. Al ejecutarse en Docker, la conexión llega desde una IP de la red Docker, no desde la IP de tu PC. PostgreSQL y el firewall deben permitir esa IP o subred, de forma restringida. No compartas ni subas el archivo `.env`; está excluido de Git y del contexto de construcción de la imagen.
 
 ## Contribuciones
 
