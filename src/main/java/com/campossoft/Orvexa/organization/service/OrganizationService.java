@@ -1,10 +1,15 @@
 
 package com.campossoft.Orvexa.organization.service;
 
+import com.campossoft.Orvexa.organization.dto.CreateOrganizationRequest;
+import com.campossoft.Orvexa.organization.dto.OrganizationResponse;
+import com.campossoft.Orvexa.organization.dto.UpdateOrganizationRequest;
 import com.campossoft.Orvexa.organization.entity.Organization;
 import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
 import com.campossoft.Orvexa.organization.repository.OrganizationRepository;
-
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,110 +27,125 @@ public class OrganizationService {
     }
 
     // Crear organización
-    public Organization createOrganization(Organization organization) {
+    public OrganizationResponse createOrganization(
+            CreateOrganizationRequest request) {
+        Organization organization = new Organization();
+        organization.setName(request.name().trim());
+        organization.setTaxId(normalizeOrganizationTaxId(request.taxId()));
+        organization.setStatus(OrganizationStatus.ACTIVE);
 
-        if (organization.getName() == null ||
-                organization.getName().isBlank()) {
-            throw new IllegalArgumentException("El nombre es obligatorio");
-        }
-
-        if (organization.getName().length() > 150) {
-            throw new IllegalArgumentException(
-                    "El nombre no puede superar los 150 caracteres");
-        }
-
-        if (organization.getTaxId() != null &&
-                organizationRepository.existsByTaxId(organization.getTaxId())) {
-            throw new IllegalArgumentException(
-                    "Ya existe una organización con ese identificador fiscal");
-        }
-
-        organization.setStatus(Organization.OrganizationStatus.ACTIVE);
-
-        return organizationRepository.save(organization);
+        ensureTaxIdAvailable(organization.getTaxId(), null);
+        return toResponse(save(organization));
     }
 
     // Buscar organización por ID
     @Transactional(readOnly = true)
-    public Organization getOrganizationById(UUID id) {
-
-        return organizationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Organización no encontrada"));
+    public OrganizationResponse getOrganizationById(UUID id) {
+        return toResponse(findOrganization(id));
     }
 
     // Listar organizaciones
     @Transactional(readOnly = true)
-    public List<Organization> getAllOrganizations() {
-        return organizationRepository.findAll();
+    public List<OrganizationResponse> getAllOrganizations() {
+        return organizationRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     // Buscar por nombre
     @Transactional(readOnly = true)
-    public List<Organization> searchOrganizations(String name) {
-
+    public List<OrganizationResponse> searchOrganizations(String name) {
         if (name == null || name.isBlank()) {
-            return organizationRepository.findAll();
+            return getAllOrganizations();
         }
 
-        return organizationRepository.findAllByNameContainingIgnoreCase(name);
+        return organizationRepository.findAllByNameContainingIgnoreCase(name)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     // Filtrar por estado
     @Transactional(readOnly = true)
-    public List<Organization> getOrganizationsByStatus(
+    public List<OrganizationResponse> getOrganizationsByStatus(
             OrganizationStatus status) {
-
-        return organizationRepository.findAll().stream()
-                .filter(organization -> organization.getStatus() != null
-                    && status != null
-                    && organization.getStatus().name().equals(status.name()))
-            .toList();
+        return organizationRepository.findAllByStatus(status).stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     // Actualizar organización
-    public Organization updateOrganization(
-            UUID id, Organization updatedOrganization) {
+    public OrganizationResponse updateOrganization(
+            UUID id, UpdateOrganizationRequest request) {
+        Organization existing = findOrganization(id);
+        String newTaxId = normalizeOrganizationTaxId(request.taxId());
+        ensureTaxIdAvailable(newTaxId, id);
 
-        Organization existing = getOrganizationById(id);
-
-        if (updatedOrganization.getName() == null ||
-                updatedOrganization.getName().isBlank()) {
-            throw new IllegalArgumentException("El nombre es obligatorio");
-        }
-
-        if (updatedOrganization.getName().length() > 150) {
-            throw new IllegalArgumentException(
-                    "El nombre no puede superar los 150 caracteres");
-        }
-
-        String newTaxId = updatedOrganization.getTaxId();
-
-        if (newTaxId != null &&
-                !newTaxId.equals(existing.getTaxId()) &&
-                organizationRepository.existsByTaxId(newTaxId)) {
-            throw new IllegalArgumentException(
-                    "Ya existe una organización con ese identificador fiscal");
-        }
-
-        existing.setName(updatedOrganization.getName().trim());
+        existing.setName(request.name().trim());
         existing.setTaxId(newTaxId);
+        existing.setStatus(request.status());
 
-        return organizationRepository.save(existing);
+        return toResponse(save(existing));
     }
 
     // Cambiar estado
-    public Organization changeOrganizationStatus(
-            UUID id, com.campossoft.Orvexa.organization.enums.OrganizationStatus status) {
+    public OrganizationResponse changeOrganizationStatus(
+            UUID id, OrganizationStatus status) {
+        Organization organization = findOrganization(id);
+        organization.setStatus(status);
+        return toResponse(save(organization));
+    }
 
-        Organization organization = getOrganizationById(id);
+    private Organization findOrganization(UUID id) {
+        return organizationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Organización no encontrada"));
+    }
 
-        if (status == null) {
-            throw new IllegalArgumentException("El estado es obligatorio");
+    private void ensureTaxIdAvailable(String taxId, UUID currentOrganizationId) {
+        if (taxId == null || !organizationRepository.existsByTaxId(taxId)) {
+            return;
         }
 
-        organization.setStatus(Organization.OrganizationStatus.valueOf(status.name()));
+        boolean belongsToCurrentOrganization = currentOrganizationId != null
+                && organizationRepository.findByTaxId(taxId)
+                        .map(organization -> organization.getId()
+                                .equals(currentOrganizationId))
+                        .orElse(false);
 
-        return organizationRepository.save(organization);
+        if (!belongsToCurrentOrganization) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ya existe una organización con ese identificador fiscal");
+        }
+    }
+
+    private Organization save(Organization organization) {
+        try {
+            return organizationRepository.saveAndFlush(organization);
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Los datos entran en conflicto con una organización existente",
+                    exception);
+        }
+    }
+
+    private String normalizeOrganizationTaxId(String taxId) {
+        if (taxId == null || taxId.isBlank()) {
+            return null;
+        }
+
+        return taxId.trim();
+    }
+
+    private OrganizationResponse toResponse(Organization organization) {
+        return new OrganizationResponse(
+                organization.getId(),
+                organization.getName(),
+                organization.getTaxId(),
+                organization.getStatus(),
+                organization.getCreatedAt(),
+                organization.getUpdatedAt());
     }
 }

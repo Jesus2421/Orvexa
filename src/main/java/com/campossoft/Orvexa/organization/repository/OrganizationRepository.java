@@ -2,6 +2,7 @@
 package com.campossoft.Orvexa.organization.repository;
 
 import com.campossoft.Orvexa.organization.entity.Organization;
+import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -18,4 +19,6 @@ public interface OrganizationRepository extends JpaRepository<Organization, UUID
     boolean existsByTaxId(String taxId);
 
     List<Organization> findAllByNameContainingIgnoreCase(String name);
+
+    List<Organization> findAllByStatus(OrganizationStatus status);
 }

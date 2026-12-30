@@ -132,6 +132,31 @@ La aplicación queda disponible en el puerto `8080`. Para detenerla, ejecuta `do
 
 El contenedor usa el PostgreSQL existente; no crea otro servidor de base de datos. Al iniciar, Flyway aplica las migraciones pendientes de `src/main/resources/db/migration`, modificando el esquema. Asegúrate de que la cuenta de la aplicación tenga permisos para crear objetos y haz una copia de seguridad antes de aplicar cambios a una base con datos. Al ejecutarse en Docker, la conexión llega desde una IP de la red Docker, no desde la IP de tu PC. PostgreSQL y el firewall deben permitir esa IP o subred, de forma restringida. No compartas ni subas el archivo `.env`; está excluido de Git y del contexto de construcción de la imagen.
 
+### API de organizaciones
+
+La API devuelve DTOs y no expone directamente las entidades JPA. Los endpoints disponibles son:
+
+| Método | Ruta | Acción |
+|---|---|---|
+| `POST` | `/api/organizations` | Crear una organización |
+| `GET` | `/api/organizations` | Listar organizaciones |
+| `GET` | `/api/organizations/{id}` | Consultar una organización |
+| `GET` | `/api/organizations/search?name=...` | Buscar por nombre |
+| `GET` | `/api/organizations/status/{status}` | Filtrar por estado |
+| `PUT` | `/api/organizations/{id}` | Reemplazar los campos editables |
+| `PATCH` | `/api/organizations/{id}/status?status=...` | Cambiar el estado |
+
+Para crear, envía `name` y, opcionalmente, `taxId`:
+
+```json
+{
+  "name": "Orvexa",
+  "taxId": "ORG-001"
+}
+```
+
+Para `PUT` también se requiere `status` (`ACTIVE`, `SUSPENDED` o `CANCELLED`). El nombre es obligatorio y admite hasta 150 caracteres; `taxId` admite hasta 30 caracteres y debe ser único. La API requiere autenticación según la configuración actual de Spring Security. `DELETE` no forma parte de esta iteración.
+
 ## Contribuciones
 
 Durante la fase inicial, el desarrollo se centrará en definir una arquitectura coherente y consolidar las funcionalidades fundamentales.
