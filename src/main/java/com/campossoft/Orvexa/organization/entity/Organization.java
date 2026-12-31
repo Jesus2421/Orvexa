@@ -1,5 +1,5 @@
 
-package com.campossoft.Orvexa.organization.entity;
+package com.campossoft.orvexa.organization.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,6 +9,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import com.campossoft.orvexa.organization.enums.OrganizationStatus;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -16,10 +19,6 @@ import java.util.UUID;
 @Entity
 @Table(name = "organizations")
 public class Organization {
-
-    public enum OrganizationStatus {
-        ACTIVE
-    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -35,10 +34,12 @@ public class Organization {
     @Column(nullable = false, length = 20)
     private OrganizationStatus status = OrganizationStatus.ACTIVE;
 
-    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
-    @Column(name = "updated_at", nullable = false, insertable = false)
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
     public Organization() {

@@ -104,11 +104,15 @@ Las decisiones técnicas se tomarán atendiendo a la mantenibilidad, la segurida
 
 ## Instalación y ejecución
 
+### Ejecutar localmente
+
+Spring Boot carga la configuración de PostgreSQL desde `.env` al iniciar la aplicación. Asegúrate de que el archivo exista en la raíz del proyecto (puedes copiar `.env.example`) y ejecuta la aplicación con la raíz del proyecto como directorio de trabajo. También puedes definir las variables de base de datos como variables de entorno. La autenticación HTTP Basic usa el correo y la contraseña de una cuenta registrada en la API, no las credenciales de PostgreSQL.
+
 ### Ejecutar con Docker
 
 Se requiere Docker Engine y Docker Compose en el servidor.
 
-1. Copia `.env.example` como `.env` y edita `DB_USERNAME` y `DB_PASSWORD` con las credenciales de PostgreSQL:
+1. Copia `.env.example` como `.env` y configura las credenciales de PostgreSQL:
 
    ```bash
    cp .env.example .env
@@ -131,6 +135,48 @@ Se requiere Docker Engine y Docker Compose en el servidor.
 La aplicación queda disponible en el puerto `8080`. Para detenerla, ejecuta `docker compose down`.
 
 El contenedor usa el PostgreSQL existente; no crea otro servidor de base de datos. Al iniciar, Flyway aplica las migraciones pendientes de `src/main/resources/db/migration`, modificando el esquema. Asegúrate de que la cuenta de la aplicación tenga permisos para crear objetos y haz una copia de seguridad antes de aplicar cambios a una base con datos. Al ejecutarse en Docker, la conexión llega desde una IP de la red Docker, no desde la IP de tu PC. PostgreSQL y el firewall deben permitir esa IP o subred, de forma restringida. No compartas ni subas el archivo `.env`; está excluido de Git y del contexto de construcción de la imagen.
+
+### API de organizaciones
+
+La API devuelve DTOs y no expone directamente las entidades JPA. Los endpoints disponibles son:
+
+| Método | Ruta | Acción |
+|---|---|---|
+| `POST` | `/api/organizations` | Crear una organización |
+| `GET` | `/api/organizations` | Listar organizaciones |
+| `GET` | `/api/organizations/{id}` | Consultar una organización |
+| `GET` | `/api/organizations/search?name=...` | Buscar por nombre |
+| `GET` | `/api/organizations/status/{status}` | Filtrar por estado |
+| `PUT` | `/api/organizations/{id}` | Reemplazar los campos editables |
+| `PATCH` | `/api/organizations/{id}/status?status=...` | Cambiar el estado |
+
+La autenticación HTTP Basic usa cuentas persistidas en `users`. Registra la primera cuenta con `POST /api/users`; al crear una organización autenticado, el creador recibe el rol `OWNER`. Solo las organizaciones de las que el usuario es miembro aparecen en sus consultas; `OWNER` y `ADMIN` pueden modificar sus datos.
+
+Para crear una organización, envía `name` y, opcionalmente, `taxId`:
+
+```json
+{
+  "name": "Orvexa",
+  "taxId": "ORG-001"
+}
+```
+
+Para `PUT` también se requiere `status` (`ACTIVE`, `SUSPENDED` o `CANCELLED`). El nombre es obligatorio y admite hasta 150 caracteres; `taxId` admite hasta 30 caracteres y debe ser único.
+
+### API de usuarios y membresías
+
+| Método | Ruta | Acción |
+|---|---|---|
+| `POST` | `/api/users` | Registrar una cuenta |
+| `GET` | `/api/users/me` | Consultar la cuenta autenticada |
+| `PUT` | `/api/users/me` | Actualizar el perfil propio |
+| `GET` | `/api/organizations/{organizationId}/users` | Listar miembros de una organización |
+| `POST` | `/api/organizations/{organizationId}/users` | Agregar una cuenta existente como miembro |
+| `GET` | `/api/organizations/{organizationId}/users/{userId}` | Consultar un miembro |
+| `PUT` | `/api/organizations/{organizationId}/users/{userId}` | Actualizar el perfil de un miembro |
+| `DELETE` | `/api/organizations/{organizationId}/users/{userId}` | Desactivar la membresía |
+
+El registro es público; las demás rutas requieren HTTP Basic. Cualquier miembro activo puede consultar el directorio de su organización. `OWNER` y `ADMIN` pueden agregar, actualizar o desactivar miembros; solo `OWNER` puede asignar ese mismo rol. La baja desactiva la membresía y solo desactiva la cuenta si ya no tiene otras membresías activas.
 
 ## Contribuciones
 
