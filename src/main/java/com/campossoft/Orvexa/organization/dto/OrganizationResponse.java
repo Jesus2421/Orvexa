@@ -1,6 +1,6 @@
-package com.campossoft.Orvexa.organization.dto;
+package com.campossoft.orvexa.organization.dto;
 
-import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
+import com.campossoft.orvexa.organization.enums.OrganizationStatus;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;

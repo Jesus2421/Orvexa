@@ -1,4 +1,4 @@
-package com.campossoft.Orvexa.organization.dto;
+package com.campossoft.orvexa.organization.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

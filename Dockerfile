@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-21-noble AS build
 
 WORKDIR /workspace
 
@@ -9,7 +9,7 @@ COPY src/ src/
 RUN mvn -B -DskipTests package \
     && cp target/*.jar /workspace/app.jar
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre-noble
 
 WORKDIR /app
 

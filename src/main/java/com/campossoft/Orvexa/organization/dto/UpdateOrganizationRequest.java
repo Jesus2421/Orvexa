@@ -1,6 +1,6 @@
-package com.campossoft.Orvexa.organization.dto;
+package com.campossoft.orvexa.organization.dto;
 
-import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
+import com.campossoft.orvexa.organization.enums.OrganizationStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

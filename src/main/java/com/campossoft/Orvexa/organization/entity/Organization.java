@@ -1,5 +1,5 @@
 
-package com.campossoft.Orvexa.organization.entity;
+package com.campossoft.orvexa.organization.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,7 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
+import com.campossoft.orvexa.organization.enums.OrganizationStatus;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 

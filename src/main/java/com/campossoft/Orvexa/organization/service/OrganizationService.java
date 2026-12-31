@@ -1,12 +1,12 @@
 
-package com.campossoft.Orvexa.organization.service;
+package com.campossoft.orvexa.organization.service;
 
-import com.campossoft.Orvexa.organization.dto.CreateOrganizationRequest;
-import com.campossoft.Orvexa.organization.dto.OrganizationResponse;
-import com.campossoft.Orvexa.organization.dto.UpdateOrganizationRequest;
-import com.campossoft.Orvexa.organization.entity.Organization;
-import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
-import com.campossoft.Orvexa.organization.repository.OrganizationRepository;
+import com.campossoft.orvexa.organization.dto.CreateOrganizationRequest;
+import com.campossoft.orvexa.organization.dto.OrganizationResponse;
+import com.campossoft.orvexa.organization.dto.UpdateOrganizationRequest;
+import com.campossoft.orvexa.organization.entity.Organization;
+import com.campossoft.orvexa.organization.enums.OrganizationStatus;
+import com.campossoft.orvexa.organization.repository.OrganizationRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;

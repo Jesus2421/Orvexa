@@ -1,8 +1,8 @@
 
-package com.campossoft.Orvexa.organization.repository;
+package com.campossoft.orvexa.organization.repository;
 
-import com.campossoft.Orvexa.organization.entity.Organization;
-import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
+import com.campossoft.orvexa.organization.entity.Organization;
+import com.campossoft.orvexa.organization.enums.OrganizationStatus;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

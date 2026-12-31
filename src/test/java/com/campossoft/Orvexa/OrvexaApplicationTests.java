@@ -1,4 +1,4 @@
-package com.campossoft.Orvexa;
+package com.campossoft.orvexa;
 
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;

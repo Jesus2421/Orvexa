@@ -1,11 +1,11 @@
 
-package com.campossoft.Orvexa.organization.controller;
+package com.campossoft.orvexa.organization.controller;
 
-import com.campossoft.Orvexa.organization.dto.CreateOrganizationRequest;
-import com.campossoft.Orvexa.organization.dto.OrganizationResponse;
-import com.campossoft.Orvexa.organization.dto.UpdateOrganizationRequest;
-import com.campossoft.Orvexa.organization.enums.OrganizationStatus;
-import com.campossoft.Orvexa.organization.service.OrganizationService;
+import com.campossoft.orvexa.organization.dto.CreateOrganizationRequest;
+import com.campossoft.orvexa.organization.dto.OrganizationResponse;
+import com.campossoft.orvexa.organization.dto.UpdateOrganizationRequest;
+import com.campossoft.orvexa.organization.enums.OrganizationStatus;
+import com.campossoft.orvexa.organization.service.OrganizationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

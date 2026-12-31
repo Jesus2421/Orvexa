@@ -104,11 +104,15 @@ Las decisiones técnicas se tomarán atendiendo a la mantenibilidad, la segurida
 
 ## Instalación y ejecución
 
+### Ejecutar localmente
+
+Spring Boot carga la configuración desde `.env` al iniciar la aplicación. Asegúrate de que el archivo exista en la raíz del proyecto (puedes copiar `.env.example`) y ejecuta la aplicación con la raíz del proyecto como directorio de trabajo. También puedes definir las variables como variables de entorno. `SPRING_SECURITY_USER_NAME` y `SPRING_SECURITY_USER_PASSWORD` son las credenciales HTTP Basic; no son las de PostgreSQL ni las de un usuario creado mediante la API.
+
 ### Ejecutar con Docker
 
 Se requiere Docker Engine y Docker Compose en el servidor.
 
-1. Copia `.env.example` como `.env` y edita `DB_USERNAME` y `DB_PASSWORD` con las credenciales de PostgreSQL:
+1. Copia `.env.example` como `.env` y configura las credenciales de PostgreSQL y las de HTTP Basic:
 
    ```bash
    cp .env.example .env
