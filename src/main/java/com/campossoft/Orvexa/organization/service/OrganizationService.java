@@ -7,6 +7,11 @@ import com.campossoft.orvexa.organization.dto.UpdateOrganizationRequest;
 import com.campossoft.orvexa.organization.entity.Organization;
 import com.campossoft.orvexa.organization.enums.OrganizationStatus;
 import com.campossoft.orvexa.organization.repository.OrganizationRepository;
+import com.campossoft.orvexa.security.OrganizationAccessService;
+import com.campossoft.orvexa.users.entity.OrganizationMembership;
+import com.campossoft.orvexa.users.entity.User;
+import com.campossoft.orvexa.users.enums.OrganizationRole;
+import com.campossoft.orvexa.users.repository.OrganizationMembershipRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -21,33 +27,50 @@ import java.util.UUID;
 public class OrganizationService {
 
     private final OrganizationRepository organizationRepository;
+    private final OrganizationMembershipRepository membershipRepository;
+    private final OrganizationAccessService organizationAccessService;
 
-    public OrganizationService(OrganizationRepository organizationRepository) {
+    public OrganizationService(
+            OrganizationRepository organizationRepository,
+            OrganizationMembershipRepository membershipRepository,
+            OrganizationAccessService organizationAccessService) {
         this.organizationRepository = organizationRepository;
+        this.membershipRepository = membershipRepository;
+        this.organizationAccessService = organizationAccessService;
     }
 
     // Crear organización
     public OrganizationResponse createOrganization(
             CreateOrganizationRequest request) {
+        User currentUser = organizationAccessService.currentUser();
         Organization organization = new Organization();
         organization.setName(request.name().trim());
         organization.setTaxId(normalizeOrganizationTaxId(request.taxId()));
         organization.setStatus(OrganizationStatus.ACTIVE);
 
         ensureTaxIdAvailable(organization.getTaxId(), null);
-        return toResponse(save(organization));
+        Organization savedOrganization = save(organization);
+        OrganizationMembership ownerMembership = new OrganizationMembership();
+        ownerMembership.setUser(currentUser);
+        ownerMembership.setOrganization(savedOrganization);
+        ownerMembership.setRole(OrganizationRole.OWNER);
+        membershipRepository.saveAndFlush(ownerMembership);
+        return toResponse(savedOrganization);
     }
 
     // Buscar organización por ID
     @Transactional(readOnly = true)
     public OrganizationResponse getOrganizationById(UUID id) {
+        organizationAccessService.requireMember(id, organizationAccessService.currentUser());
         return toResponse(findOrganization(id));
     }
 
     // Listar organizaciones
     @Transactional(readOnly = true)
     public List<OrganizationResponse> getAllOrganizations() {
-        return organizationRepository.findAll().stream()
+        User currentUser = organizationAccessService.currentUser();
+        return membershipRepository.findAllByUser_IdAndActiveTrue(currentUser.getId()).stream()
+                .map(OrganizationMembership::getOrganization)
                 .map(this::toResponse)
                 .toList();
     }
@@ -55,13 +78,11 @@ public class OrganizationService {
     // Buscar por nombre
     @Transactional(readOnly = true)
     public List<OrganizationResponse> searchOrganizations(String name) {
-        if (name == null || name.isBlank()) {
-            return getAllOrganizations();
-        }
-
-        return organizationRepository.findAllByNameContainingIgnoreCase(name)
-                .stream()
-                .map(this::toResponse)
+        String query = name == null ? "" : name.trim();
+        String normalizedQuery = query.toLowerCase(Locale.ROOT);
+        return getAllOrganizations().stream()
+                .filter(organization -> normalizedQuery.isEmpty()
+                        || organization.name().toLowerCase(Locale.ROOT).contains(normalizedQuery))
                 .toList();
     }
 
@@ -69,14 +90,15 @@ public class OrganizationService {
     @Transactional(readOnly = true)
     public List<OrganizationResponse> getOrganizationsByStatus(
             OrganizationStatus status) {
-        return organizationRepository.findAllByStatus(status).stream()
-                .map(this::toResponse)
+        return getAllOrganizations().stream()
+                .filter(organization -> organization.status() == status)
                 .toList();
     }
 
     // Actualizar organización
     public OrganizationResponse updateOrganization(
             UUID id, UpdateOrganizationRequest request) {
+        organizationAccessService.requireManager(id, organizationAccessService.currentUser());
         Organization existing = findOrganization(id);
         String newTaxId = normalizeOrganizationTaxId(request.taxId());
         ensureTaxIdAvailable(newTaxId, id);
@@ -91,6 +113,7 @@ public class OrganizationService {
     // Cambiar estado
     public OrganizationResponse changeOrganizationStatus(
             UUID id, OrganizationStatus status) {
+        organizationAccessService.requireManager(id, organizationAccessService.currentUser());
         Organization organization = findOrganization(id);
         organization.setStatus(status);
         return toResponse(save(organization));

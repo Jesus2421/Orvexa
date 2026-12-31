@@ -106,13 +106,13 @@ Las decisiones técnicas se tomarán atendiendo a la mantenibilidad, la segurida
 
 ### Ejecutar localmente
 
-Spring Boot carga la configuración desde `.env` al iniciar la aplicación. Asegúrate de que el archivo exista en la raíz del proyecto (puedes copiar `.env.example`) y ejecuta la aplicación con la raíz del proyecto como directorio de trabajo. También puedes definir las variables como variables de entorno. `SPRING_SECURITY_USER_NAME` y `SPRING_SECURITY_USER_PASSWORD` son las credenciales HTTP Basic; no son las de PostgreSQL ni las de un usuario creado mediante la API.
+Spring Boot carga la configuración de PostgreSQL desde `.env` al iniciar la aplicación. Asegúrate de que el archivo exista en la raíz del proyecto (puedes copiar `.env.example`) y ejecuta la aplicación con la raíz del proyecto como directorio de trabajo. También puedes definir las variables de base de datos como variables de entorno. La autenticación HTTP Basic usa el correo y la contraseña de una cuenta registrada en la API, no las credenciales de PostgreSQL.
 
 ### Ejecutar con Docker
 
 Se requiere Docker Engine y Docker Compose en el servidor.
 
-1. Copia `.env.example` como `.env` y configura las credenciales de PostgreSQL y las de HTTP Basic:
+1. Copia `.env.example` como `.env` y configura las credenciales de PostgreSQL:
 
    ```bash
    cp .env.example .env
@@ -150,7 +150,9 @@ La API devuelve DTOs y no expone directamente las entidades JPA. Los endpoints d
 | `PUT` | `/api/organizations/{id}` | Reemplazar los campos editables |
 | `PATCH` | `/api/organizations/{id}/status?status=...` | Cambiar el estado |
 
-Para crear, envía `name` y, opcionalmente, `taxId`:
+La autenticación HTTP Basic usa cuentas persistidas en `users`. Registra la primera cuenta con `POST /api/users`; al crear una organización autenticado, el creador recibe el rol `OWNER`. Solo las organizaciones de las que el usuario es miembro aparecen en sus consultas; `OWNER` y `ADMIN` pueden modificar sus datos.
+
+Para crear una organización, envía `name` y, opcionalmente, `taxId`:
 
 ```json
 {
@@ -159,7 +161,22 @@ Para crear, envía `name` y, opcionalmente, `taxId`:
 }
 ```
 
-Para `PUT` también se requiere `status` (`ACTIVE`, `SUSPENDED` o `CANCELLED`). El nombre es obligatorio y admite hasta 150 caracteres; `taxId` admite hasta 30 caracteres y debe ser único. La API requiere autenticación según la configuración actual de Spring Security. `DELETE` no forma parte de esta iteración.
+Para `PUT` también se requiere `status` (`ACTIVE`, `SUSPENDED` o `CANCELLED`). El nombre es obligatorio y admite hasta 150 caracteres; `taxId` admite hasta 30 caracteres y debe ser único.
+
+### API de usuarios y membresías
+
+| Método | Ruta | Acción |
+|---|---|---|
+| `POST` | `/api/users` | Registrar una cuenta |
+| `GET` | `/api/users/me` | Consultar la cuenta autenticada |
+| `PUT` | `/api/users/me` | Actualizar el perfil propio |
+| `GET` | `/api/organizations/{organizationId}/users` | Listar miembros de una organización |
+| `POST` | `/api/organizations/{organizationId}/users` | Agregar una cuenta existente como miembro |
+| `GET` | `/api/organizations/{organizationId}/users/{userId}` | Consultar un miembro |
+| `PUT` | `/api/organizations/{organizationId}/users/{userId}` | Actualizar el perfil de un miembro |
+| `DELETE` | `/api/organizations/{organizationId}/users/{userId}` | Desactivar la membresía |
+
+El registro es público; las demás rutas requieren HTTP Basic. Cualquier miembro activo puede consultar el directorio de su organización. `OWNER` y `ADMIN` pueden agregar, actualizar o desactivar miembros; solo `OWNER` puede asignar ese mismo rol. La baja desactiva la membresía y solo desactiva la cuenta si ya no tiene otras membresías activas.
 
 ## Contribuciones
 

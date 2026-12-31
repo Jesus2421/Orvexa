@@ -50,6 +50,9 @@ public class OrganizationMembership {
     @Column(nullable = false, length = 30)
     private OrganizationRole role;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -84,6 +87,14 @@ public class OrganizationMembership {
 
     public void setRole(OrganizationRole role) {
         this.role = role;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public LocalDateTime getCreatedAt() {
