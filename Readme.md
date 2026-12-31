@@ -1,8 +1,8 @@
-# Orvexa — Gestión de mantenimiento
+# TECTRAVA — INDUSTRIAL MANAGEMENT SYSTEMS
 
 **Control y fiabilidad operativa.**
 
-Orvexa es una plataforma de gestión de mantenimiento diseñada para centralizar el control de activos, registrar averías, planificar revisiones preventivas y analizar los costes asociados al mantenimiento.
+TECTRAVA es una plataforma de gestión de mantenimiento diseñada para centralizar el control de activos, registrar averías, planificar revisiones preventivas y analizar los costes asociados al mantenimiento.
 
 Su objetivo es ayudar a las empresas a mantener el control sobre sus equipos e instalaciones, reducir las interrupciones operativas y mejorar la trazabilidad de las intervenciones técnicas mediante una gestión estructurada de la información.
 
@@ -10,7 +10,7 @@ Su objetivo es ayudar a las empresas a mantener el control sobre sus equipos e i
 
 Desarrollar una solución de software que permita gestionar el ciclo de vida del mantenimiento de los activos de una organización, desde su registro y seguimiento hasta el análisis de incidencias, intervenciones y costes.
 
-Orvexa parte de una idea sencilla: **no se puede mejorar la fiabilidad de una operación si no se dispone de información fiable sobre sus activos y su mantenimiento.**
+TECTRAVA parte de una idea sencilla: **no se puede mejorar la fiabilidad de una operación si no se dispone de información fiable sobre sus activos y su mantenimiento.**
 
 ## Funcionalidades previstas
 
